@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="sticker">
+<title>福龜一甲生字學習站 — 國語1上互動識字與聽寫學堂</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* Sticker Style Tokens */
+  --background: #fef7ff;
+  --surface-container-low: #ffffff;
+  --surface-container: #f8eef8;
+  --surface-container-high: #f2e8f2;
+
+  --on-surface: #2e1a28;
+  --on-surface-variant: #604868;
+
+  --outline: #907898;
+  --outline-variant: #dcc8e0;
+
+  --primary: #c2207f;
+  --on-primary: #ffffff;
+  --primary-container: #f080c0;
+  --on-primary-container: #2e1a28;
+  --secondary: #7c52aa;
+  --on-secondary: #ffffff;
+  --secondary-container: #e8dbf8;
+  --tertiary: #0096cc;
+  --tertiary-container: #d8f3fc;
+  --error: #c53030;
+  --error-container: #fde8e8;
+  --on-error: #ffffff;
+
+  /* Shared Semantic & Focus Tokens */
+  --positive: #15803d;
+  --positive-container: #dcfce7;
+  --warning: #b45309;
+  --warning-container: #fef3c7;
+  --focus: #c2207f;
+
+  /* Data & Accent Series */
+  --data-1: #c2207f;
+  --data-2: #7c52aa;
+  --data-3: #0096cc;
+  --data-4: #d96a00;
+  --data-context: #c8b8d0;
+
+  /* Fonts */
+  --font-headline: 'Noto Sans TC', 'DM Sans', sans-serif;
+  --font-body: 'Noto Sans TC', 'DM Sans', sans-serif;
+  --font-label: 'Noto Sans TC', 'DM Sans', sans-serif;
+  --font-hanzi: 'DFKai-SB', 'BiauKai', 'Kaiti TC', 'Noto Sans TC', serif;
+
+  /* Type Scale (Focused Tool) */
+  --display-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.35rem);
+  --headline-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.55rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+  --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+  --label-size: 0.78rem;
+
+  /* Shape */
+  --rounded: 1rem;
+  --rounded-lg: 1.75rem;
+  --rounded-full: 9999px;
+
+  /* Spacing (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion & Effects */
+  --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.18);
+  --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.28);
+  --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.18);
+  --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.18);
+  --pop-scale: scale(1.03);
+  --lift: translateY(-3px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.page-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-lg);
+}
+.page-shell * { min-width: 0; }
+
+/* Top Hero & Score Header */
+.hero-panel {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--shadow-pink);
+  padding: var(--space-lg) var(--space-xl);
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.hero-kicker {
+  display: inline-block;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-weight: 700;
+  font-size: var(--label-size);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  margin-bottom: var(--space-sm);
+}
+
+.display-title {
+  margin: 0 0 var(--space-xs) 0;
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: var(--display-size);
+  line-height: 1.1;
+  color: var(--on-surface);
+}
+.display-title em {
+  font-style: normal;
+  color: var(--primary);
+}
+.hero-sub {
+  margin: 0;
+  color: var(--on-surface-variant);
+  max-width: 58ch;
+}
+
+.reward-dock {
+  background: var(--surface-container);
+  border-radius: var(--rounded);
+  padding: var(--space-md) var(--space-lg);
+  display: grid;
+  gap: var(--space-sm);
+}
+.reward-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: space-between;
+}
+.stat-pill {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-full);
+  padding: var(--space-xs) var(--space-md);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 700;
+  box-shadow: var(--shadow-grape);
+}
+.stat-value {
+  font-weight: 900;
+  font-size: 1.2rem;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.badge-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+}
+.badge-chip {
+  font-size: var(--label-size);
+  font-weight: 700;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded-full);
+  border: 1.5px solid var(--outline-variant);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  opacity: 0.55;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.badge-chip.unlocked {
+  opacity: 1;
+  border-color: var(--secondary);
+  background: var(--secondary-container);
+  color: var(--on-surface);
+}
+.reset-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+/* Lesson Selector Strip */
+.lesson-bar {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded);
+  box-shadow: var(--shadow-sky);
+  padding: var(--space-md) var(--space-lg);
+  display: grid;
+  gap: var(--space-sm);
+}
+.section-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.section-title {
+  margin: 0;
+  font-size: var(--headline-size);
+  font-weight: 800;
+  color: var(--on-surface);
+}
+.lesson-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.lesson-chip {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  border: 2px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-short) var(--ease-out);
+}
+.lesson-chip:hover {
+  transform: var(--pop-scale);
+  border-color: var(--secondary);
+}
+.lesson-chip.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-pink);
+}
+.lesson-count {
+  font-size: var(--label-size);
+  opacity: 0.88;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mode Switcher */
+.mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  background: var(--surface-container-high);
+  padding: var(--space-xs);
+  border-radius: var(--rounded-full);
+  width: fit-content;
+}
+.mode-tab {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-lg);
+  border-radius: var(--rounded-full);
+  border: none;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-weight: 700;
+  font-size: var(--body-size);
+  cursor: pointer;
+  transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-short) var(--ease-out);
+}
+.mode-tab:hover { color: var(--on-surface); }
+.mode-tab.active {
+  background: var(--surface-container-low);
+  color: var(--primary);
+  box-shadow: var(--shadow-pink);
+}
+
+/* Character Grid inside Lesson */
+.char-strip-card {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded);
+  box-shadow: var(--shadow-grape);
+  padding: var(--space-md) var(--space-lg);
+  display: grid;
+  gap: var(--space-sm);
+}
+.char-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.char-tile {
+  min-width: 78px;
+  min-height: 68px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  border: 2px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  position: relative;
+  transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out);
+}
+.char-tile:hover {
+  transform: var(--lift);
+  border-color: var(--primary);
+}
+.char-tile.active {
+  background: var(--surface-container-low);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-pink);
+}
+.char-tile.mastered::after {
+  content: '★';
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  font-size: 0.7rem;
+  color: var(--data-4);
+}
+
+/* Taiwan Vertical Zhuyin Layout */
+.hanzi-ruby {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1;
+}
+.hanzi-glyph {
+  font-family: var(--font-hanzi);
+  font-weight: 700;
+  color: var(--on-surface);
+  line-height: 1.05;
+}
+.hanzi-ruby.size-sm .hanzi-glyph { font-size: 1.75rem; }
+.hanzi-ruby.size-md .hanzi-glyph { font-size: 2.5rem; }
+.hanzi-ruby.size-lg .hanzi-glyph { font-size: 4.5rem; }
+
+.zhuyin-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding-right: 0.55em;
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: var(--on-surface-variant);
+  user-select: none;
+}
+.hanzi-ruby.size-sm .zhuyin-box { font-size: 0.65rem; line-height: 1.05; min-width: 1em; }
+.hanzi-ruby.size-md .zhuyin-box { font-size: 0.85rem; line-height: 1.1; min-width: 1.1em; }
+.hanzi-ruby.size-lg .zhuyin-box { font-size: 1.25rem; line-height: 1.12; min-width: 1.25em; }
+
+.zhuyin-light {
+  font-size: 0.9em;
+  line-height: 0.6;
+  color: var(--primary);
+  margin-bottom: 1px;
+}
+.zhuyin-row {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+.zhuyin-tone {
+  position: absolute;
+  right: -0.65em;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: 900;
+  color: var(--primary);
+  font-size: 0.95em;
+}
+.hanzi-ruby.size-sm .zhuyin-tone { right: -0.58em; }
+
+/* Main Workspace (Asymmetric Split) */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.card {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded);
+  box-shadow: var(--shadow-pink);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+.card.grape-shadow { box-shadow: var(--shadow-grape); }
+.card.sky-shadow { box-shadow: var(--shadow-sky); }
+
+/* Focus Character Showcase */
+.focus-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+.focus-char-stage {
+  background: var(--surface-container);
+  border-radius: var(--rounded);
+  padding: var(--space-md) var(--space-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  flex-wrap: wrap;
+}
+.meta-list {
+  display: grid;
+  gap: var(--space-xs);
+}
+.meta-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.tag-pill {
+  background: var(--surface-container-low);
+  border: 1.5px solid var(--outline-variant);
+  border-radius: var(--rounded-full);
+  padding: 2px var(--space-sm);
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--secondary);
+}
+.tag-pill.highlight {
+  background: var(--tertiary-container);
+  border-color: var(--tertiary);
+  color: var(--on-surface);
+}
+.word-sample-box {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+/* Buttons */
+.btn {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-lg);
+  border-radius: var(--rounded-full);
+  border: none;
+  font-weight: 700;
+  font-size: var(--body-size);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.btn:hover:not(:disabled) { transform: var(--pop-scale); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-pink);
+}
+.btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-pink-deep); }
+
+.btn-secondary {
+  background: var(--secondary);
+  color: var(--on-secondary);
+  box-shadow: var(--shadow-grape);
+}
+.btn-soft {
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border: 2px solid var(--outline-variant);
+}
+.btn-danger-soft {
+  background: var(--error-container);
+  color: var(--error);
+  border: 1.5px solid var(--error);
+  min-height: 36px;
+  font-size: var(--label-size);
+  padding: var(--space-xs) var(--space-md);
+}
+
+/* Radical / Component Builder ("部件拼一拼") */
+.builder-zone {
+  background: var(--surface-container);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-md);
+}
+.struct-frame {
+  width: 196px;
+  height: 196px;
+  margin: 0 auto;
+  background: var(--surface-container-low);
+  border: 3px dashed var(--outline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  display: grid;
+  gap: var(--space-xs);
+}
+.struct-frame.struct-single { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.struct-frame.struct-lr { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+.struct-frame.struct-tb { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+.struct-frame.struct-wrap { grid-template-columns: 1fr 1.2fr; grid-template-rows: 1fr 1.2fr; }
+
+.drop-slot {
+  border-radius: var(--rounded);
+  border: 2px dashed var(--secondary);
+  background: var(--surface-container);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-hanzi);
+  font-size: 2.3rem;
+  font-weight: 700;
+  color: var(--on-surface);
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-bounce);
+}
+.struct-frame.struct-wrap .drop-slot:first-child {
+  grid-column: 1 / 3;
+}
+.struct-frame.struct-wrap .drop-slot:nth-child(2) {
+  grid-column: 1 / 3;
+}
+.drop-slot.hovered {
+  background: var(--tertiary-container);
+  transform: scale(1.02);
+}
+.drop-slot.filled {
+  border-style: solid;
+  border-color: var(--positive);
+  background: var(--positive-container);
+}
+.slot-hint-label {
+  font-family: var(--font-body);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  font-weight: 700;
+}
+
+.parts-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: center;
+}
+.part-block {
+  min-width: 64px;
+  min-height: 58px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  border: 2px solid var(--secondary);
+  box-shadow: var(--shadow-grape);
+  font-family: var(--font-hanzi);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--on-surface);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-short) var(--ease-bounce);
+}
+.part-block:hover { transform: var(--pop-scale); }
+.part-block.selected {
+  border-color: var(--primary);
+  background: var(--primary-container);
+}
+.part-block.used {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Writing Canvas ("動手寫" & "聽寫測驗") */
+.scaffold-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+}
+.scaffold-label {
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--on-surface-variant);
+  margin-right: var(--space-xs);
+}
+.scaffold-btn {
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  border: 2px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-weight: 700;
+  font-size: var(--label-size);
+  cursor: pointer;
+}
+.scaffold-btn.active {
+  background: var(--secondary);
+  color: var(--on-secondary);
+  border-color: var(--secondary);
+}
+
+.canvas-stage {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 0 auto;
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  border: 3px solid var(--outline);
+  overflow: hidden;
+  touch-action: none;
+}
+.canvas-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.canvas-stage .draw-layer {
+  cursor: crosshair;
+  z-index: 2;
+}
+.canvas-stage .guide-layer {
+  pointer-events: none;
+  z-index: 1;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: center;
+  align-items: center;
+}
+
+/* Feedback Banner */
+.feedback-box {
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.feedback-box.show { display: flex; }
+.feedback-box.success {
+  background: var(--positive-container);
+  color: var(--positive);
+}
+.feedback-box.warn {
+  background: var(--warning-container);
+  color: var(--warning);
+}
+.feedback-box.error {
+  background: var(--error-container);
+  color: var(--error);
+}
+
+/* Dictation Quiz Panel */
+.quiz-shell {
+  display: grid;
+  gap: var(--space-lg);
+}
+.quiz-header-card {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded);
+  box-shadow: var(--shadow-sky);
+  padding: var(--space-lg);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-md);
+}
+.input-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+.input-group label {
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--on-surface-variant);
+}
+.input-group select {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  border: 2px solid var(--outline);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-weight: 700;
+}
+.progress-track {
+  width: 100%;
+  height: 14px;
+  background: var(--surface-container-high);
+  border-radius: var(--rounded-full);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--tertiary);
+  border-radius: var(--rounded-full);
+  transition: width var(--dur-short) var(--ease-out);
+}
+.quiz-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.quiz-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.result-item {
+  background: var(--surface-container);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.result-item.ok { border: 2px solid var(--positive); }
+.result-item.miss { border: 2px solid var(--error); }
+
+.hidden { display: none !important; }
+
+/* Responsive */
+@media (max-width: 820px) {
+  .hero-panel, .workspace-grid, .quiz-board {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .page-shell { padding: var(--space-sm); }
+  .hero-panel { padding: var(--space-md); }
+  .canvas-stage { width: 256px; height: 256px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-shell">
+  <!-- Hero & Gamification Dock -->
+  <header class="hero-panel">
+    <div>
+      <span class="hero-kicker">國語第一冊（1上）完整 84 字・台灣注音直式標示</span>
+      <h1 class="display-title">福龜一甲<em>生字學習站</em></h1>
+      <p class="hero-sub">專為一年級小朋友設計的互動識字小幫手：先用「部件拼一拼」看懂字形結構，再聽讀音「動手寫」練筆順，最後挑戰 8 題隨機聽寫拿滿分徽章！</p>
+    </div>
+    <div class="reward-dock">
+      <div class="reward-stats">
+        <div class="stat-pill">
+          <span>星星積分</span>
+          <span class="stat-value" id="total-stars">0</span>
+          <span>★</span>
+        </div>
+        <div class="stat-pill">
+          <span>已學會</span>
+          <span class="stat-value" id="mastered-count">0</span>
+          <span>/ 84 字</span>
+        </div>
+      </div>
+      <div class="badge-strip" id="badge-strip" aria-label="過關徽章"></div>
+      <div class="reset-row">
+        <span id="reset-status" class="scaffold-label"></span>
+        <button type="button" class="btn btn-danger-soft" id="btn-reset-all" onclick="handleResetAll(this)">一鍵歸零</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Lesson Navigation & Mode Tabs -->
+  <section class="lesson-bar" aria-label="課次選擇與學習模式">
+    <div class="section-head-row">
+      <h2 class="section-title">選擇課別</h2>
+      <div class="mode-tabs" role="tablist" aria-label="功能切換">
+        <button type="button" class="mode-tab active" id="tab-learn" role="tab" aria-selected="true" onclick="switchMode('learn')">識字與動手寫</button>
+        <button type="button" class="mode-tab" id="tab-quiz" role="tab" aria-selected="false" onclick="switchMode('quiz')">聽寫測驗（8題）</button>
+      </div>
+    </div>
+    <div class="lesson-chips" id="lesson-chips"></div>
+  </section>
+
+  <!-- LEARN MODE -->
+  <main id="learn-view">
+    <section class="char-strip-card" aria-label="本課生字列表">
+      <div class="section-head-row">
+        <strong id="lesson-heading">國字真簡單</strong>
+        <span class="scaffold-label" id="lesson-progress-label">點選任一個生字開始練習</span>
+      </div>
+      <div class="char-grid" id="char-grid"></div>
+    </section>
+
+    <div class="workspace-grid" style="margin-top: var(--space-lg);">
+      <!-- Left: Character Info & Radical Builder ("部件拼一拼") -->
+      <section class="card grape-shadow" aria-label="讀音結構與部件拼一拼">
+        <div class="focus-header">
+          <div class="focus-char-stage">
+            <div id="focus-ruby-wrap"></div>
+            <div class="meta-list">
+              <div class="meta-pill-row">
+                <span class="tag-pill" id="meta-radical">部首：—</span>
+                <span class="tag-pill" id="meta-strokes">筆畫：—</span>
+                <span class="tag-pill highlight" id="meta-struct">結構：—</span>
+              </div>
+              <div class="word-sample-box">
+                <span>語詞：<strong id="meta-word">—</strong></span>
+                <button type="button" class="btn btn-primary" id="btn-speak-char" onclick="speakCurrentChar()">聽讀音</button>
+              </div>
+              <span class="scaffold-label" id="meta-note"></span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head-row">
+            <h3 class="section-title" style="font-size: var(--subhead-size);">部件拼一拼</h3>
+            <button type="button" class="btn btn-soft" onclick="resetBuilder()">重新拼字</button>
+          </div>
+          <p class="hero-sub" id="builder-instruction" style="margin-top: var(--space-xs);">把下面的部件積木拖進（或點選放入）格子裡，拼出正確的國字！</p>
+        </div>
+
+        <div class="builder-zone">
+          <div id="struct-frame" class="struct-frame struct-lr"></div>
+          <div id="parts-tray" class="parts-tray"></div>
+          <div id="builder-feedback" class="feedback-box" role="status"></div>
+        </div>
+      </section>
+
+      <!-- Right: Writing Practice ("動手寫") with Tiered Scaffolding -->
+      <section class="card sky-shadow" aria-label="動手寫與筆順提示">
+        <div class="section-head-row">
+          <h3 class="section-title" style="font-size: var(--subhead-size);">動手寫一寫</h3>
+          <button type="button" class="btn btn-secondary" onclick="playStrokeAnimation()">看筆順動畫</button>
+        </div>
+
+        <div class="scaffold-group" role="group" aria-label="困難分級提示">
+          <span class="scaffold-label">提示強度：</span>
+          <button type="button" class="scaffold-btn active" id="tier-1" onclick="setScaffoldTier(1)">基礎全輔助</button>
+          <button type="button" class="scaffold-btn" id="tier-2" onclick="setScaffoldTier(2)">進階半輔助</button>
+          <button type="button" class="scaffold-btn" id="tier-3" onclick="setScaffoldTier(3)">挑戰無提示</button>
+        </div>
+
+        <div class="canvas-stage" id="practice-stage">
+          <canvas id="practice-guide" class="guide-layer" width="280" height="280"></canvas>
+          <canvas id="practice-draw" class="draw-layer" width="280" height="280"></canvas>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-soft" onclick="undoPracticeStroke()">回上一筆</button>
+          <button type="button" class="btn btn-soft" onclick="clearPracticeCanvas()">全部清除</button>
+          <button type="button" class="btn btn-soft" id="btn-peek" onclick="peekPracticeOutline()">偷看字形</button>
+          <button type="button" class="btn btn-primary" onclick="checkPracticeWriting()">寫好了！檢查</button>
+        </div>
+
+        <div id="practice-feedback" class="feedback-box" role="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- QUIZ MODE ("強化聽寫測驗") -->
+  <main id="quiz-view" class="quiz-shell hidden">
+    <section class="quiz-header-card">
+      <div class="input-group">
+        <label for="quiz-scope">測驗出題範圍（每次隨機 8 題）</label>
+        <select id="quiz-scope" onchange="startDictationQuiz()">
+          <option value="current">目前選擇的課別</option>
+          <option value="all">第一冊全冊生字隨機挑戰（84字）</option>
+        </select>
+      </div>
+      <div style="flex: 1; min-width: 200px; display: grid; gap: var(--space-xs);">
+        <div class="section-head-row">
+          <strong id="quiz-progress-text">準備好開始聽寫了嗎？</strong>
+          <span class="stat-value" id="quiz-live-score">0 / 100 分</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-start-quiz" onclick="startDictationQuiz()">開始新測驗（8題）</button>
+    </section>
+
+    <section class="quiz-board" id="quiz-active-board">
+      <div class="card">
+        <h3 class="section-title" id="quiz-q-title">第 1 題（共 8 題）</h3>
+        <p class="hero-sub" id="quiz-prompt-hint">點擊下方「播放題目讀音」，仔細聽語詞提示，在右邊格子寫出正確的國字！</p>
+        <div class="action-row" style="justify-content: flex-start;">
+          <button type="button" class="btn btn-primary" id="btn-play-quiz-audio" onclick="playQuizAudio()">播放題目讀音</button>
+          <button type="button" class="btn btn-soft" id="btn-quiz-hint" onclick="toggleQuizHint()">顯示注音提示</button>
+        </div>
+        <div id="quiz-hint-box" class="feedback-box warn" role="status"></div>
+        <div id="quiz-feedback" class="feedback-box" role="status"></div>
+      </div>
+
+      <div class="card sky-shadow">
+        <div class="section-head-row">
+          <h3 class="section-title" style="font-size: var(--subhead-size);">聽寫手寫板</h3>
+          <span class="scaffold-label">寫完後按下送出批改</span>
+        </div>
+        <div class="canvas-stage" id="quiz-stage">
+          <canvas id="quiz-guide" class="guide-layer" width="280" height="280"></canvas>
+          <canvas id="quiz-draw" class="draw-layer" width="280" height="280"></canvas>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-soft" onclick="undoQuizStroke()">回上一筆</button>
+          <button type="button" class="btn btn-soft" onclick="clearQuizCanvas()">清除重寫</button>
+          <button type="button" class="btn btn-primary" id="btn-submit-quiz" onclick="submitQuizAnswer()">送出批改</button>
+          <button type="button" class="btn btn-secondary hidden" id="btn-next-quiz" onclick="nextQuizQuestion()">下一題</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="quiz-summary-card" aria-label="聽寫成績單">
+      <div class="section-head-row">
+        <div>
+          <span class="hero-kicker">聽寫測驗成績單</span>
+          <h2 class="display-title" id="summary-score-title">總分：100 分</h2>
+          <p class="hero-sub" id="summary-comment">太厲害了！繼續保持練習喔！</p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="startDictationQuiz()">再考一次（隨機新題）</button>
+      </div>
+      <div class="quiz-result-grid" id="quiz-result-grid"></div>
+    </section>
+  </main>
+</div>
+
+<api-shim></api-shim>
+<script>
+// ---------------------------------------------------------------------------
+// 1. Complete Dataset: 國小國語 1 上 (康軒版第一冊) — 84 個生字
+// Format: [char, lessonId, bpmf, tone(1-5), radical, strokes, struct(single|lr|tb|wrap), parts[], sampleWord, note, strokeGuideString]
+// ---------------------------------------------------------------------------
+const LESSONS = [
+  { id: 0, title: `國字真簡單`, short: `國字真簡單` },
+  { id: 1, title: `第一課 拍拍手`, short: `一・拍拍手` },
+  { id: 2, title: `第二課 這是誰的`, short: `二・這是誰的` },
+  { id: 3, title: `第三課 秋千`, short: `三・秋千` },
+  { id: 4, title: `第四課 大個子，小個子`, short: `四・大小個子` },
+  { id: 5, title: `第五課 比一比`, short: `五・比一比` },
+  { id: 6, title: `第六課 小路`, short: `六・小路` }
+];
+
+// Normalized 0..100 stroke guide strings ("x1,y1,x2,y2|...")
+const RAW_CHARS = [
+  // Lesson 0: 國字真簡單 (10字)
+  [`一`,0,`ㄧ`,1,`一`,1,`single`,[`一`],`一個`,``,`15,50,85,50`],
+  [`二`,0,`ㄦ`,4,`二`,2,`single`,[`二`],`二樓`,``,`25,35,75,35|15,70,85,70`],
+  [`三`,0,`ㄙㄢ`,1,`一`,3,`single`,[`三`],`三天`,``,`25,28,75,28|30,50,70,50|15,75,85,75`],
+  [`四`,0,`ㄙ`,4,`囗`,5,`single`,[`四`],`四個`,``,`20,25,20,75|20,25,80,25,80,75|42,25,38,55|58,25,58,52,72,52|20,75,80,75`],
+  [`五`,0,`ㄨ`,3,`二`,4,`single`,[`五`],`五張`,``,`25,25,75,25|50,25,42,78|28,50,68,50,65,78|15,78,85,78`],
+  [`六`,0,`ㄌㄧㄡ`,4,`八`,4,`single`,[`六`],`六隻`,``,`48,18,52,28|15,38,85,38|42,52,22,78|58,52,80,78`],
+  [`七`,0,`ㄑㄧ`,1,`一`,2,`single`,[`七`],`七朵`,``,`18,50,82,40|45,20,45,75,78,75`],
+  [`八`,0,`ㄅㄚ`,1,`八`,2,`single`,[`八`],`八片`,``,`40,35,20,75|55,25,80,75`],
+  [`九`,0,`ㄐㄧㄡ`,3,`乙`,2,`single`,[`九`],`九顆`,``,`45,18,40,55,20,80|20,38,65,38,65,78,85,78`],
+  [`十`,0,`ㄕ`,2,`十`,2,`single`,[`十`],`十元`,``,`15,48,85,48|50,15,50,85`],
+
+  // Lesson 1: 拍拍手 (9字)
+  [`拍`,1,`ㄆㄞ`,1,`手`,8,`lr`,[`扌`,`白`],`拍拍手`,``,`15,35,40,35|28,15,28,85|15,62,40,48|62,18,54,32|50,32,50,80|50,32,82,32,82,80|50,55,82,55|50,80,82,80`],
+  [`手`,1,`ㄕㄡ`,3,`手`,4,`single`,[`手`],`小手`,``,`70,18,28,28|25,42,75,42|15,60,85,60|50,25,50,85,38,80`],
+  [`左`,1,`ㄗㄨㄛ`,3,`工`,5,`wrap`,[`𠂇`,`工`],`左手`,``,`20,35,80,35|52,18,25,75|40,55,75,55|58,55,58,80|32,80,82,80`],
+  [`右`,1,`ㄧㄡ`,4,`口`,5,`wrap`,[`𠂇`,`口`],`右手`,``,`20,35,80,35|52,18,25,75|40,55,40,80|40,55,76,55,76,80|40,80,76,80`],
+  [`你`,1,`ㄋㄧ`,3,`人`,7,`lr`,[`亻`,`尔`],`你們`,``,`35,18,18,52|28,40,28,85|55,18,42,42|52,32,82,32,75,45|65,35,65,85|50,55,40,75|75,55,86,75`],
+  [`他`,1,`ㄊㄚ`,1,`人`,5,`lr`,[`亻`,`也`],`他們`,``,`35,18,18,52|28,40,28,85|38,48,82,36,78,62|60,20,60,68|46,32,46,80,85,80`],
+  [`也`,1,`ㄧㄝ`,3,`乙`,3,`single`,[`也`],`也是`,``,`20,48,80,32,75,62|52,16,52,68|34,28,34,82,85,82`],
+  [`上`,1,`ㄕㄤ`,4,`一`,3,`single`,[`上`],`上面`,``,`48,18,48,80|48,48,78,48|15,80,85,80`],
+  [`下`,1,`ㄒㄧㄚ`,4,`一`,3,`single`,[`下`],`下面`,``,`15,25,85,25|50,25,50,85|52,48,78,62`],
+
+  // Lesson 2: 這是誰的 (11字)
+  [`這`,2,`ㄓㄜ`,4,`辵`,11,`wrap`,[`辶`,`文`],`這個`,``,`58,16,62,24|42,30,82,30|72,30,45,65|48,42,80,68|22,22,28,30|18,46,30,46,24,68|16,74,85,82`],
+  [`是`,2,`ㄕ`,4,`日`,9,`tb`,[`日`,`𤴓`],`是的`,``,`32,18,32,42|32,18,68,18,68,42|32,30,68,30|32,42,68,42|20,54,80,54|50,54,50,78|50,66,75,66|32,62,20,84|30,72,82,84`],
+  [`誰`,2,`ㄕㄟ`,2,`言`,15,`lr`,[`言`,`隹`],`誰的`,``,`26,16,30,24|15,32,40,32|18,44,36,44|18,56,36,56|18,68,18,82|18,68,36,68,36,82|18,82,36,82|58,18,46,45|50,38,50,85|68,20,72,28|50,35,84,35|68,35,68,80|50,50,80,50|50,65,80,65|50,80,86,80`],
+  [`的`,2,`ㄉㄜ`,5,`白`,8,`lr`,[`白`,`勺`],`我的`,``,`32,16,24,30|18,30,18,78|18,30,44,30,44,78|18,54,44,54|18,78,44,78|64,18,52,46|58,34,84,34,78,82|58,52,66,64`],
+  [`我`,2,`ㄨㄛ`,3,`戈`,7,`single`,[`我`],`我們`,``,`42,20,20,30|16,44,82,44|32,26,32,82|16,64,44,52|56,16,76,82|76,48,50,78|68,22,78,30`],
+  [`分`,2,`ㄈㄣ`,1,`刀`,4,`tb`,[`八`,`刀`],`分享`,``,`40,20,18,50|56,18,82,50|28,50,72,50,66,82|46,50,26,82`],
+  [`好`,2,`ㄏㄠ`,3,`女`,6,`lr`,[`女`,`子`],`很好`,``,`30,20,20,56,42,76|40,36,20,78|15,44,44,40|52,24,80,24,65,42|66,42,66,82|46,52,86,52`],
+  [`了`,2,`ㄌㄜ`,5,`亅`,2,`single`,[`了`],`好了`,``,`26,24,74,24,50,42|50,42,50,82,38,76`],
+  [`多`,2,`ㄉㄨㄛ`,1,`夕`,6,`tb`,[`夕`,`夕`],`好多`,``,`46,16,28,38|42,24,66,24,30,52|38,34,48,40|52,48,30,70|48,56,74,56,34,86|42,66,54,72`],
+  [`個`,2,`ㄍㄜ`,4,`人`,10,`lr`,[`亻`,`固`],`一個`,`常輕聲讀 ˙ㄍㄜ`,`34,18,16,52|26,40,26,85|42,22,42,82|42,22,82,22,82,82|48,40,76,40|62,28,62,54|52,54,52,72|52,54,72,54,72,72|52,72,72,72|42,82,82,82`],
+  [`啊`,2,`ㄚ`,5,`口`,11,`lr`,[`口`,`阿`],`好啊`,``,`16,32,16,66|16,32,32,32,32,66|16,66,32,66|38,24,48,24,42,46,48,60|38,24,38,82|54,26,86,26|56,44,56,64|56,44,70,44,70,64|56,64,70,64|78,26,78,82`],
+
+  // Lesson 3: 秋千 (14字)
+  [`秋`,3,`ㄑㄧㄡ`,1,`禾`,9,`lr`,[`禾`,`火`],`秋千`,``,`42,18,18,26|15,44,44,44|30,24,30,84|30,44,16,72|30,52,42,64|52,38,58,52|84,36,74,52|68,20,66,60,46,84|66,56,86,84`],
+  [`千`,3,`ㄑㄧㄢ`,1,`十`,3,`single`,[`千`],`秋千`,``,`70,20,28,30|15,52,85,52|50,26,50,86`],
+  [`和`,3,`ㄏㄢ`,4,`口`,8,`lr`,[`禾`,`口`],`我和你`,`另讀 ㄏㄜˊ`,`44,20,20,28|16,44,48,44|32,26,32,84|32,44,16,74|32,52,46,64|56,36,56,74|56,36,82,36,82,74|56,74,82,74`],
+  [`玩`,3,`ㄨㄢ`,2,`玉`,8,`lr`,[`王`,`元`],`一起玩`,``,`18,28,42,28|20,50,40,50|30,28,30,76|16,78,44,70|52,24,80,24|48,44,84,44|60,44,46,82|70,44,70,82,86,82`],
+  [`陪`,3,`ㄆㄟ`,2,`阜`,11,`lr`,[`阝`,`咅`],`陪伴`,``,`18,22,36,22,26,46,36,64|18,22,18,84|62,16,66,26|44,32,84,32|52,34,56,50|76,34,70,50|42,54,86,54|52,64,52,82|52,64,78,64,78,82|52,82,78,82`],
+  [`高`,3,`ㄍㄠ`,1,`高`,10,`tb`,[`亠口`,`冂口`],`高大`,``,`48,14,52,22|20,26,80,26|34,34,34,48|34,34,66,34,66,48|34,48,66,48|22,56,22,84|22,56,78,56,78,84|38,64,38,78|38,64,62,64,62,78|38,78,62,78`],
+  [`山`,3,`ㄕㄢ`,1,`山`,3,`single`,[`山`],`高山`,``,`50,20,50,76|22,42,22,76,78,76|78,40,78,82`],
+  [`到`,3,`ㄉㄠ`,4,`刀`,8,`lr`,[`至`,`刂`],`到達`,``,`18,24,54,24|36,24,20,44,52,40|46,34,54,46|20,56,50,56|36,44,36,78|16,80,54,72|66,30,66,64|80,18,80,84`],
+  [`大`,3,`ㄉㄚ`,4,`大`,3,`single`,[`大`],`大海`,``,`18,40,82,40|50,18,46,56,18,82|50,48,82,82`],
+  [`海`,3,`ㄏㄞ`,3,`水`,10,`lr`,[`氵`,`每`],`大海`,``,`20,24,28,32|16,46,24,54|18,80,28,62|50,16,38,38|46,28,82,28|46,40,42,72,82,72|46,40,76,40,72,84|58,40,54,72|36,56,86,56|56,74,64,80`],
+  [`朋`,3,`ㄆㄥ`,2,`月`,8,`lr`,[`月`,`月`],`朋友`,``,`22,22,20,82|22,22,42,22,42,82|22,42,42,42|22,60,42,60|58,22,56,82|58,22,80,22,80,82|58,42,80,42|58,60,80,60`],
+  [`友`,3,`ㄧㄡ`,3,`又`,4,`wrap`,[`𠂇`,`又`],`朋友`,``,`20,34,82,34|50,18,22,78|42,50,74,50,36,84|44,58,82,84`],
+  [`們`,3,`ㄇㄣ`,5,`人`,10,`lr`,[`亻`,`門`],`我們`,``,`32,18,16,52|26,40,26,84|40,22,40,84|40,22,56,22,56,48|40,35,56,35|40,48,56,48|66,22,66,48|66,22,82,22,82,84|66,35,82,35|66,48,82,48`],
+  [`起`,3,`ㄑㄧ`,3,`走`,10,`wrap`,[`走`,`己`],`一起`,``,`20,32,48,32|34,18,34,50|16,50,52,50|34,50,34,76|34,64,50,64|24,58,16,84|22,72,84,84|58,28,80,28,80,48|58,48,80,48|58,48,58,72,84,72`],
+
+  // Lesson 4: 大個子，小個子 (13字)
+  [`子`,4,`ㄗ`,3,`子`,3,`single`,[`子`],`個子`,``,`28,22,72,22,50,38|50,38,50,84,38,78|16,54,84,54`],
+  [`小`,4,`ㄒㄧㄠ`,3,`小`,3,`single`,[`小`],`小個子`,``,`50,18,50,84,40,78|30,42,18,68|70,42,84,68`],
+  [`課`,4,`ㄎㄜ`,4,`言`,15,`lr`,[`言`,`果`],`上課`,``,`24,18,28,26|14,34,38,34|18,46,34,46|18,58,34,58|18,68,18,82|18,68,34,68,34,82|18,82,34,82|48,22,48,50|48,22,80,22,80,50|48,36,80,36|48,50,80,50|42,60,86,60|64,22,64,86|64,60,44,82|64,60,86,82`],
+  [`兩`,4,`ㄌㄧㄤ`,3,`入`,8,`single`,[`兩`],`兩個`,``,`20,22,80,22|20,38,20,84|20,38,80,38,80,84|50,22,50,82|36,46,28,70|34,54,44,68|66,46,58,70|64,54,74,68`],
+  [`人`,4,`ㄖㄣ`,2,`人`,2,`single`,[`人`],`兩人`,``,`50,20,20,82|46,44,82,82`],
+  [`拉`,4,`ㄌㄚ`,1,`手`,8,`lr`,[`扌`,`立`],`拉手`,``,`16,36,42,36|30,18,30,84|16,64,42,50|62,18,66,30|46,34,82,34|52,40,58,72|76,38,68,76|44,78,86,78`],
+  [`看`,4,`ㄎㄢ`,4,`目`,9,`tb`,[`手變`,`目`],`看見`,``,`68,16,28,24|24,34,76,34|16,46,84,46|48,22,30,66|36,50,36,84|36,50,70,50,70,84|36,61,70,61|36,72,70,72|36,84,70,84`],
+  [`找`,4,`ㄓㄠ`,3,`手`,7,`lr`,[`扌`,`戈`],`找一找`,``,`16,36,42,36|30,18,30,84|16,64,42,50|46,44,82,36|58,18,80,84|80,48,50,78|70,22,78,30`],
+  [`隻`,4,`ㄓ`,1,`隹`,10,`tb`,[`隹`,`又`],`一隻`,``,`34,16,20,36|28,28,28,54|50,16,54,24|28,26,76,26|52,26,52,52|28,36,72,36|28,44,72,44|28,52,78,52|28,62,72,62,24,84|32,66,80,84`],
+  [`青`,4,`ㄑㄧㄥ`,1,`青`,8,`tb`,[`龶`,`月`],`青蛙`,``,`24,24,76,24|28,36,72,36|50,14,50,48|16,48,84,48|34,56,34,84|34,56,66,56,66,84|34,68,66,68|34,78,66,78`],
+  [`蛙`,4,`ㄨㄚ`,1,`虫`,12,`lr`,[`虫`,`圭`],`青蛙`,``,`16,36,16,58|16,36,40,36,40,58|16,58,40,58|28,18,28,76|14,80,42,70|36,54,44,74|48,32,80,32|64,18,64,46|44,46,84,46|48,64,80,64|64,50,64,80|42,80,86,80`],
+  [`開`,4,`ㄎㄞ`,1,`門`,12,`wrap`,[`門`,`廾`],`開心`,``,`20,20,20,84|20,20,42,20,42,46|20,33,42,33|20,46,42,46|58,20,58,46|58,20,80,20,80,84|58,33,80,33|58,46,80,46|36,56,64,56|32,68,68,68|42,56,36,80|58,56,58,82`],
+  [`心`,4,`ㄒㄧㄣ`,1,`心`,4,`single`,[`心`],`開心`,``,`22,52,16,72|34,42,36,78,76,78|48,26,56,40|76,46,86,66`],
+
+  // Lesson 5: 比一比 (14字)
+  [`比`,5,`ㄅㄧ`,3,`比`,4,`lr`,[`匕`,`匕`],`比一比`,``,`24,48,46,42|24,22,24,78,46,66|78,34,56,48|56,20,56,78,84,78`],
+  [`門`,5,`ㄇㄣ`,2,`門`,8,`single`,[`門`],`大門`,``,`20,20,20,84|20,20,42,20,42,48|20,34,42,34|20,48,42,48|58,20,58,48|58,20,80,20,80,84|58,34,80,34|58,48,80,48`],
+  [`裡`,5,`ㄌㄧ`,3,`衣`,13,`lr`,[`衤`,`里`],`裡面`,``,`26,18,32,26|16,38,38,34,16,66|28,50,28,84|30,52,38,44|30,58,40,66|46,24,46,52|46,24,82,24,82,52|46,38,82,38|46,52,82,52|64,24,64,80|48,66,80,66|42,80,86,80`],
+  [`外`,5,`ㄨㄞ`,4,`夕`,5,`lr`,[`夕`,`卜`],`外面`,``,`36,20,18,52|30,32,48,32,22,82|26,48,38,56|62,18,62,84|62,48,84,60`],
+  [`有`,5,`ㄧㄡ`,3,`月`,6,`wrap`,[`𠂇`,`月`],`沒有`,``,`18,30,82,30|52,16,22,64|38,46,38,84|38,46,72,46,72,84|38,60,72,60|38,72,72,72`],
+  [`什`,5,`ㄕㄣ`,2,`人`,4,`lr`,[`亻`,`十`],`什麼`,``,`38,18,18,54|30,38,30,84|44,48,86,48|66,18,66,84`],
+  [`麼`,5,`ㄇㄜ`,5,`麻`,14,`wrap`,[`麻`,`幺`],`什麼`,``,`48,14,52,22|20,26,82,26|24,26,18,82|28,40,48,40|38,30,38,58|38,40,28,54|38,44,48,52|56,40,80,40|68,30,68,58|68,40,56,54|68,44,82,54|54,58,42,70,58,70|64,62,44,82,76,78|72,72,80,82`],
+  [`同`,5,`ㄊㄨㄥ`,2,`口`,6,`wrap`,[`冂`,`一口`],`同學`,``,`22,22,22,84|22,22,78,22,78,84|34,38,66,38|38,52,38,70|38,52,62,52,62,70|38,70,62,70`],
+  [`不`,5,`ㄅㄨ`,4,`一`,4,`single`,[`不`],`不是`,``,`18,24,82,24|52,24,20,66|50,36,50,84|52,48,82,70`],
+  [`早`,5,`ㄗㄠ`,3,`日`,6,`tb`,[`日`,`十`],`早安`,``,`28,20,28,50|28,20,72,20,72,50|28,35,72,35|28,50,72,50|16,66,84,66|50,50,50,86`],
+  [`晚`,5,`ㄨㄢ`,3,`日`,11,`lr`,[`日`,`免`],`晚上`,``,`18,24,18,74|18,24,38,24,38,74|18,48,38,48|18,74,38,74|56,16,44,34|52,24,72,24,62,38|46,38,46,56|46,38,76,38,76,56|46,56,76,56|56,38,44,82|64,56,64,82,86,82`],
+  [`王`,5,`ㄨㄤ`,2,`玉`,4,`single`,[`王`],`國王`,``,`24,24,76,24|28,50,72,50|50,24,50,78|16,78,84,78`],
+  [`主`,5,`ㄓㄨ`,3,`丶`,5,`single`,[`主`],`主人`,``,`46,16,54,26|24,34,76,34|28,56,72,56|50,34,50,80|16,80,84,80`],
+  [`又`,5,`ㄧㄡ`,4,`又`,2,`single`,[`又`],`又大`,``,`24,26,74,26,22,80|28,36,82,82`],
+
+  // Lesson 6: 小路 (13字)
+  [`路`,6,`ㄌㄨ`,4,`足`,13,`lr`,[`足`,`各`],`小路`,``,`18,22,18,42|18,22,38,22,38,42|18,42,38,42|28,42,28,76|28,56,40,56|18,52,18,80|14,82,42,72|56,18,44,44|52,26,76,26,44,58|48,36,84,60|50,62,50,82|50,62,78,62,78,82|50,82,78,82`],
+  [`長`,6,`ㄔㄤ`,2,`長`,8,`single`,[`長`],`長長`,`另讀 ㄓㄤˇ`,`32,20,70,20|32,20,32,54|32,32,68,32|32,43,68,43|16,54,84,54|34,54,34,82,52,72|72,56,56,68|46,56,82,82`],
+  [`白`,6,`ㄅㄞ`,2,`白`,5,`single`,[`白`],`白色`,``,`52,16,40,32|26,32,26,82|26,32,74,32,74,82|26,56,74,56|26,82,74,82`],
+  [`花`,6,`ㄏㄨㄚ`,1,`艸`,8,`tb`,[`艹`,`化`],`小花`,``,`18,28,82,28|36,16,36,38|64,16,64,38|38,44,20,66|30,56,30,84|80,50,54,66|54,44,54,82,84,82`],
+  [`紅`,6,`ㄏㄨㄥ`,2,`糸`,9,`lr`,[`糸`,`工`],`紅花`,``,`30,18,18,38,34,42|38,28,18,56,40,56|36,48,42,60|18,68,22,82|28,66,32,78|38,64,44,74|50,34,82,34|66,34,66,78|46,78,86,78`],
+  [`走`,6,`ㄗㄡ`,3,`走`,7,`single`,[`走`],`走路`,``,`26,30,74,30|50,16,50,48|18,48,82,48|50,48,50,76|50,62,76,62|34,58,20,84|30,72,84,84`],
+  [`在`,6,`ㄗㄞ`,4,`土`,6,`wrap`,[`𠂇`,`土`],`在這裡`,``,`18,32,82,32|50,18,20,68|34,44,34,84|42,58,76,58|60,42,60,80|34,80,84,80`],
+  [`向`,6,`ㄒㄧㄤ`,4,`口`,6,`wrap`,[`𠂊`,`口`],`向前`,``,`48,16,38,30|22,30,22,84|22,30,78,30,78,84|38,48,38,70|38,48,62,48,62,70|38,70,62,70`],
+  [`說`,6,`ㄕㄨㄛ`,1,`言`,14,`lr`,[`言`,`兌`],`說話`,``,`24,18,28,26|14,34,38,34|18,46,34,46|18,58,34,58|18,68,18,82|18,68,34,68,34,82|18,82,34,82|48,18,54,28|74,16,66,28|46,36,46,56|46,36,78,36,78,56|46,56,78,56|56,56,42,82|66,56,66,82,86,82`],
+  [`朵`,6,`ㄉㄨㄛ`,3,`木`,6,`tb`,[`几`,`木`],`一朵花`,``,`36,22,28,46|36,22,64,22,64,42,80,42|18,58,82,58|50,46,50,86|50,58,20,82|50,58,82,82`],
+  [`從`,6,`ㄘㄨㄥ`,2,`彳`,11,`lr`,[`彳`,`从`],`從前`,``,`34,18,18,36|36,36,16,58|28,48,28,84|52,24,40,56|48,40,58,52|72,22,60,56|68,40,84,60|60,56,60,84|60,68,78,68|46,64,38,84|44,74,86,84`],
+  [`頭`,6,`ㄊㄡ`,2,`頁`,16,`lr`,[`豆`,`頁`],`石頭`,``,`18,24,44,24|20,36,20,52|20,36,42,36,42,52|20,52,42,52|22,58,28,72|40,56,34,74|16,80,44,72|50,22,84,22|66,22,62,32|54,32,54,68|54,32,80,32,80,68|54,44,80,44|54,56,80,56|54,68,80,68|60,72,48,84|72,72,84,84`],
+  [`那`,6,`ㄋㄚ`,4,`邑`,7,`lr`,[`𠬛`,`阝`],`那裡`,``,`18,24,46,24,42,80|22,42,44,42|22,58,44,58|32,24,20,82|56,22,78,22,66,46,78,64|56,22,56,84`]
+];
+
+const CHARS = RAW_CHARS.map(r => ({
+  char: r[0],
+  lessonId: r[1],
+  bpmf: r[2],
+  tone: r[3],
+  radical: r[4],
+  strokes: r[5],
+  struct: r[6],
+  parts: r[7],
+  word: r[8],
+  note: r[9],
+  paths: r[10].split('|').map(seg => {
+    const nums = seg.split(',').map(Number);
+    const pts = [];
+    for (let i = 0; i < nums.length; i += 2) {
+      pts.push([nums[i], nums[i + 1]]);
+    }
+    return pts;
+  })
+}));
+
+const BADGE_DEFS = [
+  { id: `first_star`, name: `初試啼聲`, desc: `獲得第 1 顆星星` },
+  { id: `builder_pro`, name: `拼字建築師`, desc: `完成 5 個部件拼字` },
+  { id: `stroke_pro`, name: `筆順小專家`, desc: `完成 5 個動手寫練習` },
+  { id: `quiz_100`, name: `聽寫滿分王`, desc: `聽寫測驗考取 100 分` },
+  { id: `scholar_30`, name: `識字小達人`, desc: `累積學會 30 個生字` }
+];
+
+const TONE_MARKS = { 1: ``, 2: `ˊ`, 3: `ˇ`, 4: `ˋ`, 5: `˙` };
+const STRUCT_LABELS = {
+  single: `獨體字（完整不拆解）`,
+  lr: `左右結構`,
+  tb: `上下結構`,
+  wrap: `半包圍 / 複合結構`
+};
+
+// ---------------------------------------------------------------------------
+// 2. Application State & Persistence
+// ---------------------------------------------------------------------------
+let appState = {
+  stars: 0,
+  mastered: [],       // char strings
+  builtCount: 0,
+  writtenCount: 0,
+  bestQuizScore: 0,
+  badges: []
+};
+
+let currentLessonId = 0;
+let currentCharObj = CHARS[0];
+let currentMode = `learn`;
+let scaffoldTier = 1;
+let peekActive = false;
+
+// Builder state
+let placedParts = [];
+let selectedPartIdx = null;
+let trayParts = [];
+
+// Practice Canvas state
+let practiceStrokes = [];
+let isDrawingPractice = false;
+let animTimer = null;
+
+// Quiz state
+let quizQuestions = [];
+let quizIdx = 0;
+let quizResults = [];
+let quizStrokes = [];
+let isDrawingQuiz = false;
+let quizAnswered = false;
+
+function getCssColor(varName) {
+  return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+}
+
+async function loadSavedState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === `object`) {
+        appState = {
+          stars: Number(saved.stars) || 0,
+          mastered: Array.isArray(saved.mastered) ? saved.mastered : [],
+          builtCount: Number(saved.builtCount) || 0,
+          writtenCount: Number(saved.writtenCount) || 0,
+          bestQuizScore: Number(saved.bestQuizScore) || 0,
+          badges: Array.isArray(saved.badges) ? saved.badges : []
+        };
+      }
+    }
+  } catch (err) {
+    // Graceful fallback to fresh state
+  }
+}
+
+async function saveState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+      await window.notebookAppApi.setAppState({
+        stars: appState.stars,
+        mastered: appState.mastered,
+        builtCount: appState.builtCount,
+        writtenCount: appState.writtenCount,
+        bestQuizScore: appState.bestQuizScore,
+        badges: appState.badges
+      });
+    }
+  } catch (err) {
+    // Ignore transient persistence errors
+  }
+}
+
+function awardProgress(kind, charStr) {
+  appState.stars += kind === `quiz` ? 5 : 1;
+  if (charStr && !appState.mastered.includes(charStr)) {
+    appState.mastered.push(charStr);
+  }
+  if (kind === `build`) appState.builtCount += 1;
+  if (kind === `write`) appState.writtenCount += 1;
+
+  checkBadges();
+  renderRewards();
+  renderCharGrid();
+  saveState();
+}
+
+function checkBadges() {
+  const unlock = (id) => {
+    if (!appState.badges.includes(id)) appState.badges.push(id);
+  };
+  if (appState.stars >= 1) unlock(`first_star`);
+  if (appState.builtCount >= 5) unlock(`builder_pro`);
+  if (appState.writtenCount >= 5) unlock(`stroke_pro`);
+  if (appState.bestQuizScore >= 100) unlock(`quiz_100`);
+  if (appState.mastered.length >= 30) unlock(`scholar_30`);
+}
+
+function renderRewards() {
+  const starsEl = document.getElementById(`total-stars`);
+  const masteredEl = document.getElementById(`mastered-count`);
+  const stripEl = document.getElementById(`badge-strip`);
+  if (starsEl) starsEl.textContent = String(appState.stars);
+  if (masteredEl) masteredEl.textContent = String(appState.mastered.length);
+  if (stripEl) {
+    stripEl.innerHTML = BADGE_DEFS.map(b => {
+      const has = appState.badges.includes(b.id);
+      return `<span class="badge-chip ${has ? `unlocked` : ``}" title="${b.desc}">${has ? `🏅` : `🔒`} ${b.name}</span>`;
+    }).join(``);
+  }
+}
+
+function handleResetAll(btn) {
+  if (!btn) return;
+  const statusEl = document.getElementById(`reset-status`);
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `確定歸零？再點一次`;
+    if (statusEl) statusEl.textContent = `再按一次就會清除星星與徽章`;
+    setTimeout(() => {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `一鍵歸零`;
+        if (statusEl) statusEl.textContent = ``;
+      }
+    }, 4000);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `一鍵歸零`;
+  appState = { stars: 0, mastered: [], builtCount: 0, writtenCount: 0, bestQuizScore: 0, badges: [] };
+  if (statusEl) statusEl.textContent = `已歸零，重新出發！`;
+  renderRewards();
+  renderCharGrid();
+  saveState();
+}
+
+// ---------------------------------------------------------------------------
+// 3. Standard Taiwan Vertical Zhuyin Renderer
+// ---------------------------------------------------------------------------
+function renderHanziRubyHTML(cObj, sizeClass) {
+  const syms = Array.from(cObj.bpmf);
+  const tone = cObj.tone;
+  const isLight = tone === 5;
+  const toneSymbol = (!isLight && TONE_MARKS[tone]) ? TONE_MARKS[tone] : ``;
+
+  const symRows = syms.map((s, idx) => {
+    const isLast = idx === syms.length - 1;
+    const toneHtml = (isLast && toneSymbol) ? `<span class="zhuyin-tone">${toneSymbol}</span>` : ``;
+    return `<span class="zhuyin-row"><span>${s}</span>${toneHtml}</span>`;
+  }).join(``);
+
+  const lightHtml = isLight ? `<span class="zhuyin-light">˙</span>` : ``;
+  return `<span class="hanzi-ruby ${sizeClass}">
+    <span class="hanzi-glyph">${cObj.char}</span>
+    <span class="zhuyin-box" aria-label="注音">${lightHtml}${symRows}</span>
+  </span>`;
+}
+
+// ---------------------------------------------------------------------------
+// 4. Lesson & Character Navigation + Speech Synthesis
+// ---------------------------------------------------------------------------
+function renderLessons() {
+  const wrap = document.getElementById(`lesson-chips`);
+  if (!wrap) return;
+  wrap.innerHTML = LESSONS.map(l => {
+    const count = CHARS.filter(c => c.lessonId === l.id).length;
+    const active = l.id === currentLessonId ? `active` : ``;
+    return `<button type="button" class="lesson-chip ${active}" onclick="selectLesson(${l.id})">
+      <span>${l.short}</span>
+      <span class="lesson-count">(${count}字)</span>
+    </button>`;
+  }).join(``);
+}
+
+function selectLesson(lessonId) {
+  currentLessonId = lessonId;
+  renderLessons();
+  const lessonChars = CHARS.filter(c => c.lessonId === lessonId);
+  if (lessonChars.length > 0) {
+    currentCharObj = lessonChars[0];
+  }
+  renderCharGrid();
+  loadCurrentChar();
+}
+
+function renderCharGrid() {
+  const grid = document.getElementById(`char-grid`);
+  const heading = document.getElementById(`lesson-heading`);
+  const progLabel = document.getElementById(`lesson-progress-label`);
+  const lesson = LESSONS.find(l => l.id === currentLessonId);
+  const lessonChars = CHARS.filter(c => c.lessonId === currentLessonId);
+  if (heading && lesson) heading.textContent = lesson.title;
+  if (progLabel) {
+    const doneCount = lessonChars.filter(c => appState.mastered.includes(c.char)).length;
+    progLabel.textContent = `本課進度：${doneCount} / ${lessonChars.length} 字已練習`;
+  }
+  if (!grid) return;
+  grid.innerHTML = lessonChars.map(c => {
+    const isAct = c.char === currentCharObj.char ? `active` : ``;
+    const isMast = appState.mastered.includes(c.char) ? `mastered` : ``;
+    return `<button type="button" class="char-tile ${isAct} ${isMast}" onclick="selectChar('${c.char}')" aria-label="${c.char}">
+      ${renderHanziRubyHTML(c, `size-sm`)}
+    </button>`;
+  }).join(``);
+}
+
+function selectChar(ch) {
+  const found = CHARS.find(c => c.char === ch);
+  if (!found) return;
+  currentCharObj = found;
+  renderCharGrid();
+  loadCurrentChar();
+}
+
+function loadCurrentChar() {
+  const rubyWrap = document.getElementById(`focus-ruby-wrap`);
+  const radEl = document.getElementById(`meta-radical`);
+  const strEl = document.getElementById(`meta-strokes`);
+  const stcEl = document.getElementById(`meta-struct`);
+  const wordEl = document.getElementById(`meta-word`);
+  const noteEl = document.getElementById(`meta-note`);
+
+  if (rubyWrap) rubyWrap.innerHTML = renderHanziRubyHTML(currentCharObj, `size-lg`);
+  if (radEl) radEl.textContent = `部首：${currentCharObj.radical}`;
+  if (strEl) strEl.textContent = `筆畫：${currentCharObj.strokes} 畫`;
+  if (stcEl) stcEl.textContent = `結構：${STRUCT_LABELS[currentCharObj.struct]}`;
+  if (wordEl) wordEl.textContent = currentCharObj.word;
+  if (noteEl) noteEl.textContent = currentCharObj.note ? `小提醒：${currentCharObj.note}` : ``;
+
+  resetBuilder();
+  clearPracticeCanvas();
+}
+
+function speakText(text) {
+  try {
+    if (`speechSynthesis` in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = `zh-TW`;
+      utter.rate = 0.78;
+      utter.pitch = 1.05;
+      window.speechSynthesis.speak(utter);
+    }
+  } catch (e) {
+    // Ignore speech API blocks
+  }
+  playToneCue(523.25, 0.08);
+}
+
+function speakCurrentChar() {
+  speakText(`${currentCharObj.char}，${currentCharObj.word}`);
+}
+
+function playToneCue(freq, dur) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = `sine`;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+  } catch (e) {}
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  const learnEl = document.getElementById(`learn-view`);
+  const quizEl = document.getElementById(`quiz-view`);
+  const tabLearn = document.getElementById(`tab-learn`);
+  const tabQuiz = document.getElementById(`tab-quiz`);
+  if (learnEl && quizEl && tabLearn && tabQuiz) {
+    if (mode === `learn`) {
+      learnEl.classList.remove(`hidden`);
+      quizEl.classList.add(`hidden`);
+      tabLearn.classList.add(`active`);
+      tabQuiz.classList.remove(`active`);
+      tabLearn.setAttribute(`aria-selected`, `true`);
+      tabQuiz.setAttribute(`aria-selected`, `false`);
+    } else {
+      learnEl.classList.add(`hidden`);
+      quizEl.classList.remove(`hidden`);
+      tabLearn.classList.remove(`active`);
+      tabQuiz.classList.add(`active`);
+      tabLearn.setAttribute(`aria-selected`, `false`);
+      tabQuiz.setAttribute(`aria-selected`, `true`);
+      drawGridOnly(`quiz-guide`);
+      if (quizQuestions.length === 0) startDictationQuiz();
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 5. "部件拼一拼" Radical & Component Builder (Drag + Click-to-Place)
+// ---------------------------------------------------------------------------
+function resetBuilder() {
+  const c = currentCharObj;
+  placedParts = new Array(c.parts.length).fill(null);
+  selectedPartIdx = null;
+
+  const instrEl = document.getElementById(`builder-instruction`);
+  if (instrEl) {
+    if (c.struct === `single`) {
+      instrEl.textContent = `「${c.char}」是完整的獨體字，不需拆解！請直接把完整的積木放進框框裡。`;
+    } else {
+      instrEl.textContent = `把「${c.char}」的部件積木拖進（或點選再點格子）對應的結構位置吧！`;
+    }
+  }
+
+  // Prepare tray parts + 1-2 gentle distractors for composite chars
+  const distractors = [`口`, `日`, `木`, `亻`, `扌`, `氵`, `土`, `女`, `山`, `心`].filter(d => !c.parts.includes(d));
+  const pool = [...c.parts];
+  if (c.struct !== `single`) {
+    pool.push(distractors[c.strokes % distractors.length]);
+  }
+  // Shuffle pool
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  trayParts = pool.map((text, idx) => ({ id: idx, text, used: false }));
+
+  const fb = document.getElementById(`builder-feedback`);
+  if (fb) {
+    fb.className = `feedback-box`;
+    fb.textContent = ``;
+  }
+  renderBuilder();
+}
+
+function renderBuilder() {
+  const frame = document.getElementById(`struct-frame`);
+  const tray = document.getElementById(`parts-tray`);
+  const c = currentCharObj;
+  if (!frame || !tray) return;
+
+  frame.className = `struct-frame struct-${c.struct}`;
+  const slotLabels = c.struct === `single`
+    ? [`完整獨體字`]
+    : c.struct === `lr`
+      ? [`左邊部件`, `右邊部件`]
+      : c.struct === `tb`
+        ? [`上面部件`, `下面部件`]
+        : [`外圍/上部件`, `裡面/下部件`];
+
+  frame.innerHTML = c.parts.map((expected, idx) => {
+    const val = placedParts[idx];
+    const filledCls = val ? `filled` : ``;
+    return `<div class="drop-slot ${filledCls}" data-slot="${idx}" onclick="handleSlotClick(${idx})"
+      ondragover="handleDragOver(event, this)" ondragleave="handleDragLeave(this)" ondrop="handleDrop(event, ${idx}, this)">
+      ${val ? `<span>${val}</span>` : `<span class="slot-hint-label">${slotLabels[idx] || `部件`}</span>`}
+    </div>`;
+  }).join(``);
+
+  tray.innerHTML = trayParts.map((item, idx) => {
+    const sel = selectedPartIdx === idx ? `selected` : ``;
+    const used = item.used ? `used` : ``;
+    return `<button type="button" class="part-block ${sel} ${used}" draggable="${!item.used}"
+      onpointerdown="handlePartPointerDown(event, ${idx})"
+      ondragstart="handleDragStart(event, ${idx})" onclick="handlePartSelect(${idx})" ${item.used ? `disabled` : ``}>
+      ${item.text}
+    </button>`;
+  }).join(``);
+}
+
+let dragGhostEl = null;
+let dragPartIdx = null;
+let dragMoved = false;
+
+function handlePartPointerDown(ev, partIdx) {
+  if (ev.pointerType === `mouse` && ev.button !== 0) return;
+  if (!trayParts[partIdx] || trayParts[partIdx].used) return;
+  dragPartIdx = partIdx;
+  dragMoved = false;
+  const startX = ev.clientX;
+  const startY = ev.clientY;
+
+  const onMove = (moveEv) => {
+    const dist = Math.hypot(moveEv.clientX - startX, moveEv.clientY - startY);
+    if (!dragMoved && dist > 8) {
+      dragMoved = true;
+      selectedPartIdx = partIdx;
+      dragGhostEl = document.createElement(`div`);
+      dragGhostEl.className = `part-block selected`;
+      dragGhostEl.textContent = trayParts[partIdx].text;
+      dragGhostEl.style.position = `fixed`;
+      dragGhostEl.style.pointerEvents = `none`;
+      dragGhostEl.style.zIndex = `9999`;
+      dragGhostEl.style.opacity = `0.9`;
+      document.body.appendChild(dragGhostEl);
+    }
+    if (dragMoved && dragGhostEl) {
+      dragGhostEl.style.left = `${moveEv.clientX - 32}px`;
+      dragGhostEl.style.top = `${moveEv.clientY - 28}px`;
+      document.querySelectorAll(`.drop-slot`).forEach(s => s.classList.remove(`hovered`));
+      const target = document.elementFromPoint(moveEv.clientX, moveEv.clientY);
+      const slot = target ? target.closest(`.drop-slot`) : null;
+      if (slot) slot.classList.add(`hovered`);
+    }
+  };
+
+  const onUp = (upEv) => {
+    window.removeEventListener(`pointermove`, onMove);
+    window.removeEventListener(`pointerup`, onUp);
+    window.removeEventListener(`pointercancel`, onUp);
+    document.querySelectorAll(`.drop-slot`).forEach(s => s.classList.remove(`hovered`));
+    if (dragGhostEl) {
+      dragGhostEl.remove();
+      dragGhostEl = null;
+    }
+    if (dragMoved) {
+      const target = document.elementFromPoint(upEv.clientX, upEv.clientY);
+      const slot = target ? target.closest(`.drop-slot`) : null;
+      if (slot && slot.dataset.slot !== undefined) {
+        placePartIntoSlot(dragPartIdx, Number(slot.dataset.slot));
+      }
+      dragPartIdx = null;
+    }
+  };
+
+  window.addEventListener(`pointermove`, onMove);
+  window.addEventListener(`pointerup`, onUp);
+  window.addEventListener(`pointercancel`, onUp);
+}
+
+function handleDragStart(ev, partIdx) {
+  selectedPartIdx = partIdx;
+  if (ev.dataTransfer) {
+    ev.dataTransfer.setData(`text/plain`, String(partIdx));
+  }
+}
+
+function handleDragOver(ev, slotEl) {
+  ev.preventDefault();
+  if (slotEl) slotEl.classList.add(`hovered`);
+}
+
+function handleDragLeave(slotEl) {
+  if (slotEl) slotEl.classList.remove(`hovered`);
+}
+
+function handleDrop(ev, slotIdx, slotEl) {
+  ev.preventDefault();
+  if (slotEl) slotEl.classList.remove(`hovered`);
+  let pIdx = selectedPartIdx;
+  if (ev.dataTransfer) {
+    const raw = ev.dataTransfer.getData(`text/plain`);
+    if (raw !== ``) pIdx = Number(raw);
+  }
+  placePartIntoSlot(pIdx, slotIdx);
+}
+
+function handlePartSelect(partIdx) {
+  if (dragMoved) {
+    dragMoved = false;
+    return;
+  }
+  if (trayParts[partIdx] && trayParts[partIdx].used) return;
+  selectedPartIdx = selectedPartIdx === partIdx ? null : partIdx;
+  renderBuilder();
+}
+
+function handleSlotClick(slotIdx) {
+  if (selectedPartIdx === null) {
+    // Auto-select first unused matching or available part? Better: guide student cleanly
+    const fb = document.getElementById(`builder-feedback`);
+    if (fb) {
+      fb.className = `feedback-box warn show`;
+      fb.textContent = `請先點選（或拖曳）下方的部件積木，再放進格子裡！`;
+    }
+    return;
+  }
+  placePartIntoSlot(selectedPartIdx, slotIdx);
+}
+
+function placePartIntoSlot(partIdx, slotIdx) {
+  if (partIdx === null || partIdx === undefined || !trayParts[partIdx]) return;
+  const chosen = trayParts[partIdx];
+  const expected = currentCharObj.parts[slotIdx];
+  const fb = document.getElementById(`builder-feedback`);
+
+  if (chosen.text === expected) {
+    placedParts[slotIdx] = chosen.text;
+    chosen.used = true;
+    selectedPartIdx = null;
+    playToneCue(659.25, 0.1);
+    renderBuilder();
+
+    // Check completion
+    const allFilled = placedParts.every((p, i) => p === currentCharObj.parts[i]);
+    if (allFilled) {
+      if (fb) {
+        fb.className = `feedback-box success show`;
+        fb.textContent = currentCharObj.struct === `single`
+          ? `太棒了！「${currentCharObj.char}」是完整的獨體字，獲得 +1 顆星星！`
+          : `拼對了！${currentCharObj.parts.join(` ＋ `)} ＝「${currentCharObj.char}」，獲得 +1 顆星星！`;
+      }
+      speakText(currentCharObj.struct === `single` ? `${currentCharObj.char}，獨體字` : `${currentCharObj.char}`);
+      awardProgress(`build`, currentCharObj.char);
+    } else if (fb) {
+      fb.className = `feedback-box success show`;
+      fb.textContent = `放對了！繼續把剩下的部件放進來吧！`;
+    }
+  } else {
+    playToneCue(260, 0.14);
+    if (fb) {
+      fb.className = `feedback-box error show`;
+      fb.textContent = `「${chosen.text}」不是這個位置喔，再仔細看看字形再試一次！`;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 6. Writing Canvas & Stroke-Order Guide ("動手寫" + Tiered Scaffolding)
+// ---------------------------------------------------------------------------
+function drawGridOnly(canvasId) {
+  const cvs = document.getElementById(canvasId);
+  if (!cvs) return;
+  const ctx = cvs.getContext(`2d`);
+  const w = cvs.width, h = cvs.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Rice-grid (米字格) using CSS token color
+  ctx.save();
+  ctx.strokeStyle = getCssColor(`--outline-variant`);
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+  ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+  ctx.moveTo(0, 0); ctx.lineTo(w, h);
+  ctx.moveTo(w, 0); ctx.lineTo(0, h);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderPracticeGuide() {
+  drawGridOnly(`practice-guide`);
+  const cvs = document.getElementById(`practice-guide`);
+  if (!cvs) return;
+  const ctx = cvs.getContext(`2d`);
+  const w = cvs.width, h = cvs.height;
+
+  const showOutline = scaffoldTier === 1 || peekActive;
+  const showFirstOnly = scaffoldTier === 2 && !peekActive;
+
+  if (showOutline) {
+    ctx.save();
+    ctx.font = `700 ${Math.round(w * 0.74)}px ${getCssColor(`--font-hanzi`)}`;
+    ctx.textAlign = `center`;
+    ctx.textBaseline = `middle`;
+    ctx.fillStyle = getCssColor(`--outline-variant`);
+    ctx.globalAlpha = scaffoldTier === 1 ? 0.55 : 0.4;
+    ctx.fillText(currentCharObj.char, w / 2, h / 2 + 8);
+    ctx.restore();
+  }
+
+  // Draw stroke order numbers & next-stroke highlight
+  const paths = currentCharObj.paths;
+  const nextIdx = Math.min(practiceStrokes.length, paths.length - 1);
+
+  if (scaffoldTier === 1 || showFirstOnly) {
+    paths.forEach((pts, idx) => {
+      if (showFirstOnly && idx !== 0 && idx !== nextIdx) return;
+      const isNext = idx === practiceStrokes.length;
+      if (scaffoldTier === 1 || isNext) {
+        ctx.save();
+        ctx.strokeStyle = isNext ? getCssColor(`--primary`) : getCssColor(`--secondary`);
+        ctx.lineWidth = isNext ? 3.5 : 1.5;
+        ctx.globalAlpha = isNext ? 0.85 : 0.45;
+        ctx.setLineDash(isNext ? [5, 4] : []);
+        ctx.beginPath();
+        pts.forEach((p, pi) => {
+          const x = (p[0] / 100) * w;
+          const y = (p[1] / 100) * h;
+          if (pi === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Stroke number badge at start point
+        const sx = (pts[0][0] / 100) * w;
+        const sy = (pts[0][1] / 100) * h;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = isNext ? getCssColor(`--primary`) : getCssColor(`--secondary`);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = getCssColor(`--on-primary`);
+        ctx.font = `700 11px sans-serif`;
+        ctx.textAlign = `center`;
+        ctx.textBaseline = `middle`;
+        ctx.fillText(String(idx + 1), sx, sy + 1);
+        ctx.restore();
+      }
+    });
+  }
+}
+
+function setScaffoldTier(tier) {
+  scaffoldTier = tier;
+  peekActive = false;
+  [1, 2, 3].forEach(t => {
+    const btn = document.getElementById(`tier-${t}`);
+    if (btn) btn.classList.toggle(`active`, t === tier);
+  });
+  renderPracticeGuide();
+}
+
+function peekPracticeOutline() {
+  peekActive = true;
+  renderPracticeGuide();
+  setTimeout(() => {
+    peekActive = false;
+    renderPracticeGuide();
+  }, 1800);
+}
+
+function playStrokeAnimation() {
+  if (animTimer) clearInterval(animTimer);
+  const cvs = document.getElementById(`practice-guide`);
+  if (!cvs) return;
+  const ctx = cvs.getContext(`2d`);
+  const w = cvs.width, h = cvs.height;
+  const paths = currentCharObj.paths;
+  let sIdx = 0;
+
+  drawGridOnly(`practice-guide`);
+  ctx.save();
+  ctx.font = `700 ${Math.round(w * 0.74)}px ${getCssColor(`--font-hanzi`)}`;
+  ctx.textAlign = `center`;
+  ctx.textBaseline = `middle`;
+  ctx.fillStyle = getCssColor(`--outline-variant`);
+  ctx.globalAlpha = 0.35;
+  ctx.fillText(currentCharObj.char, w / 2, h / 2 + 8);
+  ctx.restore();
+
+  const stepDraw = () => {
+    if (sIdx >= paths.length) {
+      clearInterval(animTimer);
+      animTimer = null;
+      setTimeout(renderPracticeGuide, 700);
+      return;
+    }
+    const pts = paths[sIdx];
+    ctx.save();
+    ctx.strokeStyle = getCssColor(`--primary`);
+    ctx.lineWidth = 10;
+    ctx.lineCap = `round`;
+    ctx.lineJoin = `round`;
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = (p[0] / 100) * w;
+      const y = (p[1] / 100) * h;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+    sIdx += 1;
+  };
+  stepDraw();
+  animTimer = setInterval(stepDraw, 420);
+}
+
+// Generic Canvas Drawing Binder
+function bindDrawingCanvas(canvasId, getStrokesFn, onStrokeEnd) {
+  const cvs = document.getElementById(canvasId);
+  if (!cvs) return;
+  let active = false;
+
+  const getPos = (ev) => {
+    const rect = cvs.getBoundingClientRect();
+    const scaleX = cvs.width / rect.width;
+    const scaleY = cvs.height / rect.height;
+    return [
+      (ev.clientX - rect.left) * scaleX,
+      (ev.clientY - rect.top) * scaleY
+    ];
+  };
+
+  cvs.addEventListener(`pointerdown`, (ev) => {
+    ev.preventDefault();
+    cvs.setPointerCapture(ev.pointerId);
+    active = true;
+    const pos = getPos(ev);
+    getStrokesFn().push([pos]);
+    redrawStrokes(canvasId, getStrokesFn());
+  });
+
+  cvs.addEventListener(`pointermove`, (ev) => {
+    if (!active) return;
+    const strokes = getStrokesFn();
+    if (strokes.length === 0) return;
+    const pos = getPos(ev);
+    strokes[strokes.length - 1].push(pos);
+    redrawStrokes(canvasId, strokes);
+  });
+
+  const finish = () => {
+    if (!active) return;
+    active = false;
+    if (onStrokeEnd) onStrokeEnd();
+  };
+  cvs.addEventListener(`pointerup`, finish);
+  cvs.addEventListener(`pointercancel`, finish);
+}
+
+function redrawStrokes(canvasId, strokes) {
+  const cvs = document.getElementById(canvasId);
+  if (!cvs) return;
+  const ctx = cvs.getContext(`2d`);
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  ctx.save();
+  ctx.strokeStyle = getCssColor(`--on-surface`);
+  ctx.lineWidth = 11;
+  ctx.lineCap = `round`;
+  ctx.lineJoin = `round`;
+  strokes.forEach(stroke => {
+    if (stroke.length === 0) return;
+    ctx.beginPath();
+    ctx.moveTo(stroke[0][0], stroke[0][1]);
+    if (stroke.length === 1) {
+      ctx.lineTo(stroke[0][0] + 0.5, stroke[0][1] + 0.5);
+    } else {
+      for (let i = 1; i < stroke.length; i++) {
+        ctx.lineTo(stroke[i][0], stroke[i][1]);
+      }
+    }
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function undoPracticeStroke() {
+  practiceStrokes.pop();
+  redrawStrokes(`practice-draw`, practiceStrokes);
+  renderPracticeGuide();
+}
+
+function clearPracticeCanvas() {
+  practiceStrokes = [];
+  redrawStrokes(`practice-draw`, practiceStrokes);
+  renderPracticeGuide();
+  const fb = document.getElementById(`practice-feedback`);
+  if (fb) {
+    fb.className = `feedback-box`;
+    fb.textContent = ``;
+  }
+}
+
+function checkPracticeWriting() {
+  const fb = document.getElementById(`practice-feedback`);
+  const evalRes = evaluateHandwriting(practiceStrokes, currentCharObj, 280);
+  if (!fb) return;
+
+  if (evalRes.ok) {
+    fb.className = `feedback-box success show`;
+    fb.textContent = `寫得很好！「${currentCharObj.char}」結構端正（筆畫辨識度 ${evalRes.score}%），獲得 +1 顆星星！`;
+    playToneCue(784, 0.14);
+    speakText(`寫得很棒，${currentCharObj.char}`);
+    awardProgress(`write`, currentCharObj.char);
+  } else {
+    fb.className = `feedback-box warn show`;
+    fb.textContent = evalRes.reason;
+    playToneCue(300, 0.12);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 7. Handwriting Recognition with Smart Kid-Friendly Tolerance
+//    Uses normalized bounding-box projection + dilated template matching +
+//    distractor comparison + stroke-count sanity
+// ---------------------------------------------------------------------------
+function rasterizeStrokesNormalized(strokes, size) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  let totalLen = 0;
+  strokes.forEach(st => {
+    for (let i = 0; i < st.length; i++) {
+      const [x, y] = st[i];
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+      if (i > 0) {
+        totalLen += Math.hypot(x - st[i - 1][0], y - st[i - 1][1]);
+      }
+    }
+  });
+
+  const cvs = document.createElement(`canvas`);
+  cvs.width = size;
+  cvs.height = size;
+  const ctx = cvs.getContext(`2d`);
+
+  const spanW = Math.max(24, maxX - minX);
+  const spanH = Math.max(24, maxY - minY);
+  const pad = size * 0.14;
+  const targetBox = size - pad * 2;
+  const scale = Math.min(targetBox / spanW, targetBox / spanH);
+  const offX = (size - spanW * scale) / 2 - minX * scale;
+  const offY = (size - spanH * scale) / 2 - minY * scale;
+
+  ctx.strokeStyle = getCssColor(`--on-surface`);
+  ctx.lineCap = `round`;
+  ctx.lineJoin = `round`;
+  ctx.lineWidth = Math.max(3.5, size * 0.085);
+  strokes.forEach(st => {
+    if (st.length === 0) return;
+    ctx.beginPath();
+    ctx.moveTo(st[0][0] * scale + offX, st[0][1] * scale + offY);
+    for (let i = 1; i < st.length; i++) {
+      ctx.lineTo(st[i][0] * scale + offX, st[i][1] * scale + offY);
+    }
+    ctx.stroke();
+  });
+
+  return { data: ctx.getImageData(0, 0, size, size).data, totalLen };
+}
+
+function rasterizeTemplateChar(charStr, size, dilateRadius) {
+  const cvs = document.createElement(`canvas`);
+  cvs.width = size;
+  cvs.height = size;
+  const ctx = cvs.getContext(`2d`);
+  ctx.font = `700 ${Math.round(size * 0.78)}px 'DFKai-SB', 'BiauKai', 'Kaiti TC', 'Noto Sans TC', sans-serif`;
+  ctx.textAlign = `center`;
+  ctx.textBaseline = `middle`;
+  ctx.fillStyle = getCssColor(`--on-surface`);
+  ctx.fillText(charStr, size / 2, size / 2 + size * 0.04);
+
+  const raw = ctx.getImageData(0, 0, size, size).data;
+  const mask = new Uint8Array(size * size);
+  const dilated = new Uint8Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (raw[(y * size + x) * 4 + 3] > 60) {
+        mask[y * size + x] = 1;
+        for (let dy = -dilateRadius; dy <= dilateRadius; dy++) {
+          for (let dx = -dilateRadius; dx <= dilateRadius; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < size && ny >= 0 && ny < size) {
+              dilated[ny * size + nx] = 1;
+            }
+          }
+        }
+      }
+    }
+  }
+  return { mask, dilated };
+}
+
+function scoreAgainstTemplate(userAlpha, charStr, size) {
+  const tmpl = rasterizeTemplateChar(charStr, size, 4);
+  let userCount = 0;
+  let userInDilated = 0;
+  let tmplCount = 0;
+  let tmplCovered = 0;
+
+  // Dilate user slightly (radius 2) for recall coverage
+  const userDilated = new Uint8Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = y * size + x;
+      if (userAlpha[idx * 4 + 3] > 60) {
+        userCount++;
+        if (tmpl.dilated[idx]) userInDilated++;
+        for (let dy = -3; dy <= 3; dy++) {
+          for (let dx = -3; dx <= 3; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < size && ny >= 0 && ny < size) {
+              userDilated[ny * size + nx] = 1;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  for (let i = 0; i < size * size; i++) {
+    if (tmpl.mask[i]) {
+      tmplCount++;
+      if (userDilated[i]) tmplCovered++;
+    }
+  }
+
+  if (userCount === 0 || tmplCount === 0) return 0;
+  const precision = userInDilated / userCount;
+  const recall = tmplCovered / tmplCount;
+  const f1 = (precision + recall) > 0 ? (2 * precision * recall) / (precision + recall) : 0;
+  return Math.round(f1 * 100);
+}
+
+function evaluateHandwriting(strokes, targetObj, canvasSize) {
+  if (!strokes || strokes.length === 0) {
+    return { ok: false, score: 0, reason: `格子還是空的喔！請拿起畫筆寫寫看「${targetObj.char}」。` };
+  }
+  const SIZE = 64;
+  const { data, totalLen } = rasterizeStrokesNormalized(strokes, SIZE);
+  if (totalLen < 25) {
+    return { ok: false, score: 0, reason: `筆畫太短了，請完整寫出「${targetObj.char}」喔！` };
+  }
+
+  // Stroke count sanity check (forgiving for connected kid strokes)
+  const minStrokes = Math.max(1, Math.floor(targetObj.strokes * 0.4));
+  if (targetObj.strokes >= 4 && strokes.length < minStrokes) {
+    return {
+      ok: false,
+      score: 30,
+      reason: `「${targetObj.char}」共有 ${targetObj.strokes} 畫，目前只有 ${strokes.length} 筆，好像漏寫幾筆囉！`
+    };
+  }
+
+  const targetScore = scoreAgainstTemplate(data, targetObj.char, SIZE);
+
+  // Check against 3 peer characters in the same lesson so wrong char isn't falsely accepted
+  const peers = CHARS.filter(c => c.lessonId === targetObj.lessonId && c.char !== targetObj.char).slice(0, 4);
+  let bestPeer = null;
+  let bestPeerScore = 0;
+  peers.forEach(p => {
+    const ps = scoreAgainstTemplate(data, p.char, SIZE);
+    if (ps > bestPeerScore) {
+      bestPeerScore = ps;
+      bestPeer = p.char;
+    }
+  });
+
+  // Pass threshold tuned generously for 1st graders (44+ F1 on dilated 64x64 grid)
+  if (targetScore >= 44 && targetScore >= bestPeerScore - 4) {
+    return { ok: true, score: Math.min(100, Math.max(targetScore + 18, 75)), reason: `` };
+  }
+  if (bestPeer && bestPeerScore > targetScore + 8) {
+    return {
+      ok: false,
+      score: targetScore,
+      reason: `寫出來的字比較像「${bestPeer}」，題目是「${targetObj.char}」（${targetObj.word}）喔！再試一次！`
+    };
+  }
+  return {
+    ok: false,
+    score: targetScore,
+    reason: `字形還有點不太一樣喔（相似度 ${targetScore}%），可以點「看筆順動畫」或「偷看字形」再寫一次！`
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 8. Dictation Quiz ("強化聽寫測驗" — 8 Random Words, 100 Points)
+// ---------------------------------------------------------------------------
+function startDictationQuiz() {
+  const scopeEl = document.getElementById(`quiz-scope`);
+  const scope = scopeEl ? scopeEl.value : `current`;
+  let pool = scope === `current`
+    ? CHARS.filter(c => c.lessonId === currentLessonId)
+    : [...CHARS];
+
+  // If current lesson has fewer than 8 chars (shouldn't happen, min is 9), top up from all
+  if (pool.length < 8) pool = [...CHARS];
+
+  // Fisher-Yates shuffle
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  quizQuestions = pool.slice(0, 8);
+  quizIdx = 0;
+  quizResults = [];
+  quizAnswered = false;
+
+  const activeBoard = document.getElementById(`quiz-active-board`);
+  const summaryCard = document.getElementById(`quiz-summary-card`);
+  if (activeBoard) activeBoard.classList.remove(`hidden`);
+  if (summaryCard) summaryCard.classList.add(`hidden`);
+
+  loadQuizQuestion();
+}
+
+function loadQuizQuestion() {
+  quizStrokes = [];
+  quizAnswered = false;
+  redrawStrokes(`quiz-draw`, quizStrokes);
+  drawGridOnly(`quiz-guide`);
+
+  const q = quizQuestions[quizIdx];
+  const titleEl = document.getElementById(`quiz-q-title`);
+  const progText = document.getElementById(`quiz-progress-text`);
+  const progBar = document.getElementById(`quiz-progress-bar`);
+  const liveScore = document.getElementById(`quiz-live-score`);
+  const hintBox = document.getElementById(`quiz-hint-box`);
+  const fb = document.getElementById(`quiz-feedback`);
+  const submitBtn = document.getElementById(`btn-submit-quiz`);
+  const nextBtn = document.getElementById(`btn-next-quiz`);
+
+  if (titleEl) titleEl.textContent = `第 ${quizIdx + 1} 題（共 8 題）`;
+  if (progText) progText.textContent = `進行中：第 ${quizIdx + 1} / 8 題`;
+  if (progBar) progBar.style.width = `${Math.round((quizIdx / 8) * 100)}%`;
+
+  const currentRight = quizResults.filter(r => r.ok).length;
+  if (liveScore) liveScore.textContent = `${Math.round((currentRight / 8) * 100)} / 100 分`;
+
+  if (hintBox) {
+    hintBox.className = `feedback-box warn`;
+    hintBox.innerHTML = ``;
+  }
+  if (fb) {
+    fb.className = `feedback-box`;
+    fb.textContent = ``;
+  }
+  if (submitBtn) submitBtn.classList.remove(`hidden`);
+  if (nextBtn) nextBtn.classList.add(`hidden`);
+
+  playQuizAudio();
+}
+
+function playQuizAudio() {
+  const q = quizQuestions[quizIdx];
+  if (!q) return;
+  speakText(`請寫出，${q.word} 的，${q.char}`);
+}
+
+function toggleQuizHint() {
+  const q = quizQuestions[quizIdx];
+  const hintBox = document.getElementById(`quiz-hint-box`);
+  if (!q || !hintBox) return;
+  if (hintBox.classList.contains(`show`)) {
+    hintBox.classList.remove(`show`);
+  } else {
+    const toneMark = TONE_MARKS[q.tone] || `一聲`;
+    hintBox.className = `feedback-box warn show`;
+    hintBox.innerHTML = `提示：注音 <strong>${q.bpmf}（${toneMark}）</strong>・語詞「${q.word}」・共 ${q.strokes} 畫`;
+  }
+}
+
+function undoQuizStroke() {
+  if (quizAnswered) return;
+  quizStrokes.pop();
+  redrawStrokes(`quiz-draw`, quizStrokes);
+}
+
+function clearQuizCanvas() {
+  if (quizAnswered) return;
+  quizStrokes = [];
+  redrawStrokes(`quiz-draw`, quizStrokes);
+}
+
+function submitQuizAnswer() {
+  if (quizAnswered) return;
+  const q = quizQuestions[quizIdx];
+  const fb = document.getElementById(`quiz-feedback`);
+  if (!q || !fb) return;
+
+  if (quizStrokes.length === 0) {
+    fb.className = `feedback-box warn show`;
+    fb.textContent = `你還沒有寫字喔！先聽讀音再寫在右邊格子裡。`;
+    return;
+  }
+
+  const evalRes = evaluateHandwriting(quizStrokes, q, 280);
+  quizAnswered = true;
+  quizResults.push({ charObj: q, ok: evalRes.ok, score: evalRes.score });
+
+  // Draw standard character ghost onto quiz guide for instant comparison
+  const guide = document.getElementById(`quiz-guide`);
+  if (guide) {
+    const ctx = guide.getContext(`2d`);
+    ctx.save();
+    ctx.font = `700 ${Math.round(guide.width * 0.72)}px ${getCssColor(`--font-hanzi`)}`;
+    ctx.textAlign = `center`;
+    ctx.textBaseline = `middle`;
+    ctx.fillStyle = evalRes.ok ? getCssColor(`--positive`) : getCssColor(`--error`);
+    ctx.globalAlpha = 0.25;
+    ctx.fillText(q.char, guide.width / 2, guide.height / 2 + 8);
+    ctx.restore();
+  }
+
+  if (evalRes.ok) {
+    fb.className = `feedback-box success show`;
+    fb.textContent = `答對了！就是「${q.char}」（${q.word}），很標準喔！`;
+    playToneCue(784, 0.14);
+    if (!appState.mastered.includes(q.char)) appState.mastered.push(q.char);
+  } else {
+    fb.className = `feedback-box error show`;
+    fb.textContent = `這題答案是「${q.char}」（${q.word}），紅字底圖是標準字形，下次再挑戰！`;
+    playToneCue(260, 0.14);
+  }
+
+  const currentRight = quizResults.filter(r => r.ok).length;
+  const liveScore = document.getElementById(`quiz-live-score`);
+  const progBar = document.getElementById(`quiz-progress-bar`);
+  if (liveScore) liveScore.textContent = `${Math.round((currentRight / 8) * 100)} / 100 分`;
+  if (progBar) progBar.style.width = `${Math.round(((quizIdx + 1) / 8) * 100)}%`;
+
+  const submitBtn = document.getElementById(`btn-submit-quiz`);
+  const nextBtn = document.getElementById(`btn-next-quiz`);
+  if (submitBtn) submitBtn.classList.add(`hidden`);
+  if (nextBtn) {
+    nextBtn.classList.remove(`hidden`);
+    nextBtn.textContent = quizIdx === 7 ? `查看成績單` : `下一題`;
+  }
+}
+
+function nextQuizQuestion() {
+  if (quizIdx < 7) {
+    quizIdx += 1;
+    loadQuizQuestion();
+  } else {
+    finishDictationQuiz();
+  }
+}
+
+function finishDictationQuiz() {
+  const activeBoard = document.getElementById(`quiz-active-board`);
+  const summaryCard = document.getElementById(`quiz-summary-card`);
+  const scoreTitle = document.getElementById(`summary-score-title`);
+  const commentEl = document.getElementById(`summary-comment`);
+  const resultGrid = document.getElementById(`quiz-result-grid`);
+  const progText = document.getElementById(`quiz-progress-text`);
+
+  const rightCount = quizResults.filter(r => r.ok).length;
+  const finalScore = Math.round((rightCount / 8) * 100);
+
+  if (finalScore > appState.bestQuizScore) {
+    appState.bestQuizScore = finalScore;
+  }
+  const earnedStars = rightCount >= 6 ? 5 : Math.max(1, Math.floor(rightCount / 2));
+  appState.stars += earnedStars;
+  checkBadges();
+  renderRewards();
+  renderCharGrid();
+  saveState();
+
+  if (activeBoard) activeBoard.classList.add(`hidden`);
+  if (summaryCard) summaryCard.classList.remove(`hidden`);
+  if (progText) progText.textContent = `測驗完成！`;
+  if (scoreTitle) scoreTitle.textContent = `總分：${finalScore} 分（答對 ${rightCount} / 8 題）`;
+  if (commentEl) {
+    commentEl.textContent = finalScore === 100
+      ? `太神了！滿分 100 分，獲得 +${earnedStars} 顆星星與徽章！`
+      : finalScore >= 75
+        ? `表現很優秀喔！獲得 +${earnedStars} 顆星星，再練一下就能拿滿分！`
+        : `完成挑戰獲得 +${earnedStars} 顆星星！對錯的字可以回「動手寫」多練習幾次喔！`;
+  }
+  if (resultGrid) {
+    resultGrid.innerHTML = quizResults.map(r => `
+      <div class="result-item ${r.ok ? `ok` : `miss`}">
+        ${renderHanziRubyHTML(r.charObj, `size-md`)}
+        <div>
+          <div><strong>${r.charObj.word}</strong></div>
+          <div class="scaffold-label">${r.ok ? `✔ 答對` : `✘ 待加強`}</div>
+        </div>
+      </div>
+    `).join(``);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 9. App Initialization
+// ---------------------------------------------------------------------------
+async function initApp() {
+  await loadSavedState();
+  renderRewards();
+  renderLessons();
+  renderCharGrid();
+  loadCurrentChar();
+  bindDrawingCanvas(`practice-draw`, () => practiceStrokes, () => renderPracticeGuide());
+  bindDrawingCanvas(`quiz-draw`, () => quizStrokes, null);
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+</body>
+</html>
